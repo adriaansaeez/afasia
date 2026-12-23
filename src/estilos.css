@@ -1,0 +1,74 @@
+:root {
+  --fondo: #f3f6f4;
+  --superficie: #ffffff;
+  --tinta: #123c3a;
+  --suave: #4c6866;
+  --linea: #c9d6d2;
+  --cambio: #ffc56b;
+  --duda: #2f6fb3;
+  --grabando: #b3261e;
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  color: var(--tinta);
+  background: var(--fondo);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #0e2322; --superficie: #17312f; --tinta: #eaf3f0; --suave: #a3bdb8; --linea: #34524f;
+    --cambio: #8a5a0c; --duda: #8fc1f5; --grabando: #ff8a80;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+header, main, footer { width: 100%; max-width: 60rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
+header { display: flex; justify-content: space-between; align-items: center; padding-block: 1.25rem; }
+h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+h1 span { box-shadow: inset 0 -0.35em var(--cambio); }
+
+.idiomas { display: flex; border: 1px solid var(--linea); border-radius: 0.6rem; padding: 0.2rem; margin: 0; }
+.idiomas input { position: absolute; opacity: 0; }
+.idiomas span { display: block; padding: 0.45rem 0.8rem; border-radius: 0.45rem; cursor: pointer; color: var(--suave); }
+.idiomas input:checked + span { background: var(--tinta); color: var(--fondo); }
+.idiomas input:focus-visible + span { outline: 3px solid var(--duda); outline-offset: 2px; }
+
+main { overflow-y: auto; padding-block: 1rem 2rem; }
+#texto { font-size: clamp(1.6rem, 4.2vw, 2.6rem); line-height: 1.75; text-wrap: pretty; }
+#texto p { margin: 0 0 0.4em; }
+#texto p.pendiente { opacity: 0.6; }
+#vacio { color: var(--suave); font-size: 1.25rem; line-height: 1.5; max-width: 34rem; }
+#ejemplo { font-size: 1.15rem; text-align: left; }
+
+ruby { ruby-position: under; }
+rt { font-size: 0.42em; color: var(--suave); text-decoration: line-through; line-height: 1.2; }
+.palabra { font: inherit; color: inherit; background: none; border: 0; padding: 0 0.12em; border-radius: 0.15em; cursor: pointer; }
+.palabra.cambiada span { box-shadow: inset 0 -0.42em var(--cambio); font-weight: 700; }
+.palabra.dudosa { text-decoration: underline dotted var(--duda) 0.09em; text-underline-offset: 0.2em; }
+
+footer { padding-block: 0.75rem 1.25rem; border-top: 1px solid var(--linea); }
+#estado { min-height: 1.5em; margin: 0 0 0.6rem; color: var(--suave); font-variant-numeric: tabular-nums; }
+#estado.error { color: var(--grabando); }
+.barra { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+button, input[type='text'] { font: inherit; }
+button { cursor: pointer; }
+.barra button, #ejemplo, #opciones button {
+  min-height: 3.25rem; padding: 0.6rem 1.1rem; border-radius: 0.7rem;
+  border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta);
+}
+#hablar { position: relative; overflow: hidden; background: var(--tinta); color: var(--fondo); font-weight: 700; font-size: 1.15rem; min-width: 9rem; }
+#hablar[aria-pressed='true'] { background: var(--grabando); color: var(--fondo); }
+#hablar-texto { position: relative; }
+.nivel { position: absolute; inset: auto 0 0; height: 100%; background: currentColor; opacity: 0.22; transform: scaleY(var(--nivel, 0)); transform-origin: bottom; }
+#escribir { flex: 1 1 18rem; display: flex; gap: 0.5rem; }
+#entrada { flex: 1; min-width: 0; padding: 0 1rem; border-radius: 0.7rem; border: 1px solid var(--linea); background: var(--superficie); color: inherit; font-size: 1.1rem; }
+button:disabled { opacity: 0.55; cursor: default; }
+:focus-visible { outline: 3px solid var(--duda); outline-offset: 2px; }
+.nota { margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--suave); }
+
+#opciones { margin: 0; inset: auto; border: 1px solid var(--linea); border-radius: 0.9rem; padding: 0.6rem; background: var(--fondo); color: inherit; box-shadow: 0 10px 30px rgb(0 0 0 / 0.2); }
+#opciones:popover-open { display: grid; gap: 0.4rem; min-width: 12rem; max-width: calc(100vw - 1rem); }
+#opciones button { font-size: 1.25rem; text-align: left; }
+#opciones button[aria-current='true'] { border: 2px solid var(--tinta); font-weight: 700; }
+@media (max-width: 34rem) { #hablar, #escribir { flex: 1 1 100%; } }

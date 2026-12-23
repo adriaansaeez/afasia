@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>afasIA</title>
+    <meta name="description" content="Transcribe lo que dices y busca la palabra que querías decir." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23123c3a'/><path d='M7 20h18' stroke='%23ffc56b' stroke-width='5' stroke-linecap='round'/><path d='M7 11h9' stroke='white' stroke-width='3' stroke-linecap='round'/></svg>" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>afas<span>IA</span></h1>
+      <fieldset class="idiomas">
+        <legend class="oculto" data-t="idioma"></legend>
+        <label><input type="radio" name="idioma" value="es" checked /><span>Español</span></label>
+        <label><input type="radio" name="idioma" value="en" /><span>English</span></label>
+      </fieldset>
+    </header>
+
+    <main>
+      <div id="texto" aria-live="polite"></div>
+      <div id="vacio">
+        <p data-t="vacio"></p>
+        <button type="button" id="ejemplo"></button>
+      </div>
+    </main>
+
+    <footer>
+      <p id="estado" role="status"></p>
+      <div class="barra">
+        <button type="button" id="hablar" aria-pressed="false">
+          <span class="nivel" aria-hidden="true"></span><span id="hablar-texto"></span>
+        </button>
+        <form id="escribir">
+          <label class="oculto" for="entrada" data-t="etiqueta"></label>
+          <input id="entrada" type="text" maxlength="600" autocomplete="off" spellcheck="false" />
+          <button type="submit" data-t="revisar"></button>
+        </form>
+        <button type="button" id="borrar" data-t="borrar" hidden></button>
+      </div>
+      <p class="nota" data-t="nota"></p>
+    </footer>
+
+    <div id="opciones" popover></div>
+  </body>
+</html>

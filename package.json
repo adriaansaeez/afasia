@@ -1,0 +1,31 @@
+{
+  "name": "afasia",
+  "version": "1.0.0",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "preparar": "node scripts/preparar.js",
+    "dev": "node server/index.js & vite",
+    "build": "vite build",
+    "start": "vite build && node server/index.js",
+    "test": "node --test",
+    "evaluar": "node scripts/evaluar.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@huggingface/transformers": "^4.3.2",
+    "an-array-of-english-words": "^2.0.0",
+    "an-array-of-spanish-words": "^2.0.0",
+    "parakeet.js": "^1.4.4"
+  },
+  "devDependencies": {
+    "vite": "^8.4.5"
+  },
+  "type": "module",
+  "description": "Transcribe voz en el navegador y sustituye las palabras que no encajan por la que querías decir.",
+  "engines": {
+    "node": ">=22"
+  }
+}
