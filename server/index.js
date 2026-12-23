@@ -28,7 +28,7 @@ async function leerCuerpo(req) {
 createServer(async (req, res) => {
   // Aislamiento de origen: permite usar varios hilos en WebAssembly.
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-  res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');
+  res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
   const ruta = new URL(req.url, 'http://local').pathname;
 
   if (ruta === '/api/decidir') {

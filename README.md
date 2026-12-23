@@ -19,7 +19,7 @@ npm run preparar       # descarga el modelo de español (134 MB)
 npm start              # http://localhost:8787
 ```
 
-La primera vez que pulses **Hablar** se descarga el modelo de voz: unos 1,3 GB con WebGPU, o 670 MB sin ella. Después queda guardado en el navegador.
+La primera vez que pulses **Hablar** se descarga el modelo de voz: unos 670 MB. Después queda guardado en el navegador.
 
 ## Cómo funciona
 

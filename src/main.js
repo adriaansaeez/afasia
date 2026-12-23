@@ -28,7 +28,8 @@ function conectar(worker, nombre) {
   worker.onerror = (e) => fallar(new Error(e.message));
   worker.onmessage = ({ data }) => {
     if (data.tipo === 'progreso') {
-      if (!data.idioma || data.idioma === idioma) decir(`${t()[PROGRESO[nombre]]}: ${Math.round(data.p * 100)} %`);
+      const mensaje = data.p < 1 ? `${t()[PROGRESO[nombre]]}: ${Math.floor(data.p * 100)} %` : `${t().abriendo}…`;
+      if (!data.idioma || data.idioma === idioma) decir(mensaje);
       return;
     }
     const p = pendientes.get(data.id);
@@ -178,7 +179,7 @@ async function empezar() {
   } catch (e) {
     console.error(e);
     flujo.getTracks().forEach((pista) => pista.stop());
-    return decir(t().errorVoz, true);
+    return decir(`${t().errorVoz} (${e.message})`, true);
   }
 
   const contexto = new AudioContext({ sampleRate: 16000 });

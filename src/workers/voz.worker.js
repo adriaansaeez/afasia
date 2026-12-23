@@ -4,17 +4,14 @@ import { MODELO_VOZ } from '../core/config.js';
 let modelo;
 
 async function preparar() {
-  const adaptador = await navigator.gpu?.requestAdapter();
   const cargados = {};
   const progress = ({ loaded, total, file }) => {
     cargados[file] = [loaded, total];
     const [a, b] = Object.values(cargados).reduce(([x, y], [l, t]) => [x + l, y + t], [0, 0]);
     postMessage({ tipo: 'progreso', p: a / b });
   };
-  const gpu = adaptador
-    ? { backend: 'webgpu', encoderQuant: adaptador.features.has('shader-f16') ? 'fp16' : 'fp32' }
-    : { backend: 'wasm', encoderQuant: 'int8' };
-  const m = await fromHub(MODELO_VOZ, { ...gpu, decoderQuant: 'int8', progress });
+  // La versión fp16 para WebGPU (1,24 GB en un solo archivo) agota la memoria de WebAssembly al abrirse.
+  const m = await fromHub(MODELO_VOZ, { backend: 'wasm', encoderQuant: 'int8', decoderQuant: 'int8', progress });
   await m.transcribe(new Float32Array(16000), 16000);
   return m;
 }
