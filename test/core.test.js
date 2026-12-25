@@ -55,14 +55,38 @@ test('la petición ofrece las candidatas y dejar la original', () => {
   assert.deepEqual(Object.keys(q.criteria), ['teléfono', 'coche', ORIGINAL]);
 });
 
-test('solo cambia con mucha confianza', () => {
-  const con = (p, x = s) => interpretar([x], { p4: { probabilities: p } })[0].accion;
-  assert.equal(con({ teléfono: 0.95 }), 'cambiar');
-  assert.equal(con({ teléfono: 0.5, coche: 0.1 }), 'sugerir');
-  assert.equal(con({ [ORIGINAL]: 0.9, coche: 0.1 }, { ...s, existe: true }), 'dejar');
-  assert.equal(interpretar([{ ...s, existe: true }], {})[0].accion, 'dejar');
-  const tiempo = { indice: 4, palabra: 'mira', existe: true, candidatas: ['miró'] };
-  assert.equal(con({ miró: 0.6 }, tiempo), 'dejar');
+const cambio = (probabilidades, sospechosa = s) =>
+  interpretar([sospechosa], { [`p${sospechosa.indice}`]: { probabilities: probabilidades } })[0]?.nueva;
+
+test('una palabra inventada siempre se cambia por la mejor candidata', () => {
+  assert.equal(cambio({ teléfono: 0.95 }), 'teléfono');
+  assert.equal(cambio({ teléfono: 0.4, coche: 0.35, [ORIGINAL]: 0.25 }), 'teléfono');
+});
+
+test('corrige erratas pequeñas que Jev da por buenas', () => {
+  const r = interpretar([{ indice: 2, palabra: 'daugher', existe: false, candidatas: ['daughter', 'father'] }], {
+    p2: { probabilities: { daughter: 0.36, [ORIGINAL]: 0.63 } },
+    f2: { probabilities: { daughter: 0.97, father: 0.03 } },
+  }, 'en');
+  assert.equal(r[0].nueva, 'daughter');
+});
+
+test('no cambia lo que tiene sentido', () => {
+  assert.equal(cambio({ [ORIGINAL]: 0.9, coche: 0.1 }, { ...s, existe: true }), undefined);
+  assert.equal(cambio({ [ORIGINAL]: 0.7, teléfono: 0.3 }), undefined); // real, aunque falte en el diccionario
+  assert.equal(cambio({ teléfono: 0.5 }, { ...s, quizaNombre: true }), undefined);
+  assert.equal(cambio({ miró: 0.7 }, { indice: 4, palabra: 'mira', existe: true, candidatas: ['miró'] }), undefined);
+  assert.deepEqual(interpretar([s], {}), []);
+});
+
+test('si dos palabras chocan entre sí, cambia solo la más clara', () => {
+  const gato = { indice: 2, palabra: 'gato', existe: true, candidatas: ['perro'] };
+  const ladra = { indice: 4, palabra: 'ladra', existe: true, candidatas: ['salta'] };
+  const r = interpretar([ladra, gato], {
+    p2: { probabilities: { perro: 0.85, [ORIGINAL]: 0.1 } },
+    p4: { probabilities: { salta: 0.6, [ORIGINAL]: 0.2 } },
+  });
+  assert.deepEqual(r.map((c) => c.nueva), ['perro']);
 });
 
 test('el servidor rechaza peticiones raras y no filtra la clave', async () => {

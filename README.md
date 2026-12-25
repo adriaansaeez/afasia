@@ -4,7 +4,7 @@ Transcribe lo que dices en el navegador, detecta las palabras que no encajan y l
 
 > Suena el **teléfono** ~~tefélono~~ y no encuentro las gafas.
 
-Las personas con afasia a veces dicen una palabra por otra, o una que no existe. afasIA cambia la palabra solo cuando está muy segura, deja siempre a la vista la original y, en los demás casos, ofrece opciones para elegir.
+Las personas con afasia a veces dicen una palabra por otra, o una que no existe. Cuando una palabra no tiene sentido en la frase, afasIA elige la que mejor encaja y la cambia sola, sin preguntar. La original queda debajo, en pequeño, y un toque la recupera.
 
 Es una demo. No es un producto sanitario y todavía no se ha probado con voz de personas con afasia.
 
@@ -25,7 +25,7 @@ La primera vez que pulses **Hablar** se descarga el modelo de voz: unos 670 MB. 
 
 1. **Voz a texto, en tu equipo.** [Parakeet v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) transcribe cada frase al hacer una pausa.
 2. **Palabras dudosas, en tu equipo.** Un modelo de lenguaje pequeño tapa cada palabra y calcula cuáles encajarían en el hueco. Combina eso con el parecido del sonido para proponer candidatas.
-3. **Decisión, con Jev.** [Jev](https://typesafe.ai) elige entre las candidatas o decide dejar la palabra como está. Con un 80 % de confianza o más se cambia; con menos, se sugiere.
+3. **Decisión, con Jev.** [Jev](https://typesafe.ai) decide si la palabra tiene sentido. Si no lo tiene, elige una de las candidatas y se cambia siempre.
 
 El audio no sale del equipo. Cuando hay una palabra dudosa, se envían a TypeSafe esa frase y la anterior. La clave está solo en el servidor local (`server/`), que nunca la manda al navegador.
 
@@ -36,10 +36,10 @@ Con las frases de `test/`, escritas para este proyecto:
 | | Español | Inglés |
 | --- | --- | --- |
 | Frases con un error | 30 | 20 |
-| Corregidas solas | 21 | 14 |
-| Palabra correcta entre las sugerencias | 2 | 2 |
-| Cambios equivocados | 1 | 0 |
-| Frases correctas modificadas | 0 de 20 | 0 de 14 |
+| Cambiadas por la palabra correcta | 24 | 16 |
+| Cambiadas por otra palabra | 4 | 2 |
+| Error no detectado | 2 | 2 |
+| Frases correctas modificadas | 1 de 20 | 0 de 14 |
 
 Son pocas frases, y parte de los ajustes se eligieron mirando estos mismos resultados, así que con frases nuevas lo normal es que acierte menos. Para repetir la medición:
 
@@ -51,6 +51,7 @@ npm run evaluar -- en test/frases-en.json --detalle
 ## Límites conocidos
 
 - El modelo de voz puede «arreglar» por su cuenta una palabra inventada, o transcribirla de otra forma.
+- Como siempre elige, a veces cambia el error por otra palabra que tampoco es la buena.
 - Si una palabra equivocada encaja bien en la frase, no se detecta.
 - El servidor solo escucha en tu equipo. Antes de publicarlo en internet hay que añadir control de acceso y límites de uso, porque cada consulta gasta tu clave.
 

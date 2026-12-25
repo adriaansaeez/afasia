@@ -61,62 +61,34 @@ async function preguntarJev(cuerpo) {
 
 // ---- Mostrar el texto ----
 
-let abierta; // palabra cuyas opciones se están mostrando
-
-function pintarPalabra(boton, estado) {
-  const cambiada = estado.actual !== estado.dicha;
-  boton.className = `palabra ${cambiada ? 'cambiada' : 'dudosa'}`;
-  boton.replaceChildren();
-  if (cambiada) {
+/** La palabra elegida, con la dicha debajo. Un toque alterna entre las dos, por si hay que deshacer. */
+function crearCambio(dicha, nueva) {
+  const boton = document.createElement('button');
+  boton.type = 'button';
+  let cambiada = true;
+  const pintar = () => {
+    boton.className = cambiada ? 'palabra cambiada' : 'palabra';
+    if (!cambiada) return boton.replaceChildren(dicha);
     const ruby = document.createElement('ruby');
-    const rt = document.createElement('rt');
-    rt.textContent = estado.dicha;
     const elegida = document.createElement('span');
-    elegida.textContent = estado.actual;
+    const rt = document.createElement('rt');
+    elegida.textContent = nueva;
+    rt.textContent = dicha;
     ruby.append(elegida, rt);
-    boton.append(ruby);
-  } else boton.textContent = estado.dicha;
+    boton.replaceChildren(ruby);
+  };
+  boton.onclick = () => {
+    cambiada = !cambiada;
+    pintar();
+  };
+  pintar();
+  return boton;
 }
 
-function abrirOpciones(boton, estado) {
-  abierta = { boton, estado };
-  const caja = $('opciones');
-  caja.replaceChildren(
-    ...[...estado.opciones, estado.dicha].map((palabra) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = palabra === estado.dicha ? `${t().dicho}: ${palabra}` : palabra;
-      b.setAttribute('aria-current', String(palabra === estado.actual));
-      b.onclick = () => {
-        estado.actual = palabra;
-        pintarPalabra(abierta.boton, estado);
-        caja.hidePopover();
-        boton.focus();
-      };
-      return b;
-    }),
-  );
-  caja.showPopover();
-  const r = boton.getBoundingClientRect();
-  const { offsetWidth: ancho, offsetHeight: alto } = caja;
-  caja.style.left = `${Math.max(8, Math.min(r.left, innerWidth - ancho - 8))}px`;
-  caja.style.top = `${r.bottom + 8 + alto > innerHeight ? Math.max(8, r.top - alto - 8) : r.bottom + 8}px`;
-}
-
-function pintarFrase(p, trozos, decisiones) {
-  const porIndice = new Map(decisiones.filter((d) => d.accion !== 'dejar').map((d) => [d.indice, d]));
+function pintarFrase(p, trozos, cambios) {
+  const nuevas = new Map(cambios.map((c) => [c.indice, c.nueva]));
   p.replaceChildren(
-    ...trozos.map((trozo, i) => {
-      const d = porIndice.get(i);
-      if (!d) return trozo.texto;
-      const opciones = d.opciones.map((o) => igualarMayusculas(o.palabra, trozo.texto));
-      const estado = { dicha: trozo.texto, opciones, actual: d.accion === 'cambiar' ? opciones[0] : trozo.texto };
-      const boton = document.createElement('button');
-      boton.type = 'button';
-      boton.onclick = () => abrirOpciones(boton, estado);
-      pintarPalabra(boton, estado);
-      return boton;
-    }),
+    ...trozos.map(({ texto }, i) => (nuevas.has(i) ? crearCambio(texto, igualarMayusculas(nuevas.get(i), texto)) : texto)),
   );
 }
 
@@ -151,7 +123,7 @@ async function revisar(p, frase, lengua, msVoz) {
     if (sospechosas.length) {
       const { answers, ms: msJev } = await preguntarJev({ frase, idioma: lengua, contexto: anterior, sospechosas });
       tiempos.jev = msJev;
-      pintarFrase(p, trozos, interpretar(sospechosas, answers));
+      pintarFrase(p, trozos, interpretar(sospechosas, answers, lengua));
     }
     decir(t().tiempos(tiempos));
   } catch (e) {

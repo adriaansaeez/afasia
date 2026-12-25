@@ -5,7 +5,7 @@ import { esVacia, trocear, sonido, parecido, sinTildes } from './texto.js';
 
 export const AJUSTES = {
   pesoSonido: 7, // cuánto cuenta que la candidata suene parecido
-  margenPalabraReal: { es: 6, en: 4.5 }, // ventaja mínima para dudar de una palabra que existe
+  margenPalabraReal: { es: 4.5, en: 3.5 }, // ventaja mínima para dudar de una palabra que existe
   margenPalabraRara: 2, // lo mismo para las que existen pero casi nadie usa
   maxCandidatas: 5, // las que mejor encajan en la frase
   maxParecidas: 4, // las que más se parecen de oído, aunque el modelo no las prevea
