@@ -72,8 +72,10 @@ function crearCambio(dicha, nueva) {
     const ruby = document.createElement('ruby');
     const elegida = document.createElement('span');
     const rt = document.createElement('rt');
+    const tachada = document.createElement('s');
     elegida.textContent = nueva;
-    rt.textContent = dicha;
+    tachada.textContent = dicha;
+    rt.append(tachada);
     ruby.append(elegida, rt);
     boton.replaceChildren(ruby);
   };
